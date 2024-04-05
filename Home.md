@@ -131,6 +131,112 @@ This works for both single valued and multi valued properties. In the second cas
 ## Path mapping 
 
 
+Both source and target specifications may include a path made up of a list of properties.
+
+```kotlin
+map { path("price", "value") to path ("price", "value") }
+```
+
+The mapper will try to construct the target instances in the correct order, given the correct arguments. 
+It supports both mutable and immutable properties. If immutable properties are to be written, it will try to figure out the appropriate constructor
+
+*Example*:
+
+```kotlin
+data class Money(val currency: String, val value: Long)
+```
+
+In this case, it will look for the appropriate constructor given the two arguments and call it accordingly.
+If not all arguments are supplied, it will throw an exception of course.
+
+## Constant mapping
+
+The source side may refer to a constant, that will be used
+
+*Example*:
+
+```kotlin
+map { constant(4711) to "number" }
+
+```
+
+## Automatic conversions
+
+All number types are automatically converted into each other. These are
+* Short
+* Int
+* Long
+* Double
+* Float
+
+## Manual conversions
+
+If specific operations require a conversion, it can be added in the map clause
+
+```kotlin
+   map { "id" to "id" convert {obj: String -> obj.toInt() }}
+```
+
+based on the type alias
+
+```kotlin
+typealias Conversion<I, O> = (I) -> O
+```
+
+## Global Conversions
+
+In case of globally applicable conversions, they can easily be added to the surrounding mapper
+
+
+```kotlin
+mapper {
+   register<Short,Float> {value -> value * 2f}
+
+   // mappings
+}
+```
+
+and will be applied, whenever source and target types do not match.
+
+## Finalizer
+
+A finalizer
+```kotlin
+typealias Finalizer<S, T> = (S,T) -> Unit
+```
+
+can be used to add additional logic to a mapping. The corresponding clause is part of the mapping
+
+*Example*:
+
+
+```kotlin
+mapping(Foo::class, Bar::class) {
+   // map...
+
+   finalize {source, target -> target.x = source.y}
+}
+```
+
+## Mapping inheritance
+
+Mapping definitions can inherit from each other. This makes send if the corresponding classes also form a hierarchy.
+
+*Example*: Given derived classes `Base` and `Derived`
+
+```kotlin
+ val baseMapping = mapping(Base::class,Base::class) {
+            map { properties() }
+        }
+
+val mapper = Mapper(
+     mapping(Derived::class, Derived::class) {
+         derives(baseMapping)
+
+         map { properties("name") }
+      })
+```
+
 
 TODO
 

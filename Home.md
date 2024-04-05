@@ -51,9 +51,7 @@ All operations are translated to plain Java-Code which enables performance numbe
 
 let's take a look at the details
 
-# API
-
-## Mapper Definition
+# Mapper Definition
 
 A mapper is the top-level object that takes care of mapping different objects. For each object combination ( source and target ) appropriate mapping operations need to be declared by specifying mappings via a DSL.
 
@@ -276,7 +274,7 @@ The synchronizer is added in the map clause
 
 
 
-## Mapping Process
+# Mapping
 
 The mapping process is initiated by different map calls
 

@@ -86,6 +86,50 @@ mapping(<source-class>, <target-class>) {
 
 Let's look at the different possibilities.
 
+## One-To-One Mappings
+
+
+```kotlin
+map { <source-property> to <target-property> }
+```
+
+The properties are either specified as strings or as property references, e.g.
+
+```kotlin
+map { "name" to "name" }
+map { Foo::name to Foo::name }
+```
+
+## Matching Properties
+
+Often, source and target share the same property names. For this use-case you can specify
+
+All matching properties of the source and target class
+
+```kotlin
+map { properties() }
+```
+
+All matching named properties of the source and target class
+
+```kotlin
+map { properties("foo", "bar") }
+```
+
+This can be combined with an except clause 
+
+```kotlin
+map { properties("foo", "bar") except arrayOf("bar") }
+```
+
+## Deep Mapping
+
+By adding "deep true", the mapper will try to find the corresponding mapping for the referenced source object recursively
+
+This works for both single valued and multi valued properties. In the second case, the most common collection and array types are supported.
+
+## Path mapping 
+
 
 
 TODO

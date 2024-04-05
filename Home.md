@@ -237,7 +237,44 @@ val mapper = Mapper(
       })
 ```
 
+## Synchronization of collections
 
-TODO
+In typical CRUD use-cases, server side relations often need to adjust to updated transport objects by comparing the different collections and figuring out
+* what has been added
+* what has been deleted, and
+* what items are identical
+
+based on the notion of primary keys.
+
+In order to integrate this logic, a base class  `RelationSychronizer` is implemented that defines a number of callback methods
+
+```kotlin
+abstract class RelationSynchronizer<S:Any, T:Any, PK> protected constructor(private val toPK: PKGetter<S,PK>, private val pk: PKGetter<T,PK>) {
+    // protected
+
+
+    // return a missing object on target side, which will be added to the collection
+    protected abstract fun provide(source: S, context: Mapping.Context): T
+
+    // delete an item in the target collection
+    protected open fun delete(target: T) {}
+
+    // possibly update a target item
+    protected open fun update(target: T, source: S, context: Mapping.Context) {}
+
+
+   ...
+}
+```
+
+The synchronizer is added in the map clause
+
+
+```kotlin
+ map { "bars" to "bars" synchronize BarSynchronizer()}
+```
+
+
+
 
 

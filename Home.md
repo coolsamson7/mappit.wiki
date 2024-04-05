@@ -284,13 +284,13 @@ fun <T:Any>map(source: Any?): T?
 
 maps a single object and returns the result. As you can see, `null`s are supported as well, which simply return -well - `null` as a result.
 
-``kotlin
+```kotlin
 fun <S:Any,T:Any>map(source: S?, target: T): T?
 ```
 
 maps an object on an existing target.
 
-``kotlin
+```kotlin
 fun <T:Any>map(source: List<Any?>): List<T?>
 ```
 

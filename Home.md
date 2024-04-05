@@ -49,7 +49,7 @@ As this topic is often touched, `Mappit` is FAST!
 
 All operations are translated to plain Java-Code which enables performance numbers near manual code...
 
-let's take a look at the details
+Let's take a look at the details
 
 # Mapper Definition
 
@@ -125,6 +125,8 @@ map { properties("foo", "bar") except arrayOf("bar") }
 By adding "deep true", the mapper will try to find the corresponding mapping for the referenced source object recursively
 
 This works for both single valued and multi valued properties. In the second case, the most common collection and array types are supported.
+
+The mapper will keep track of mapped objects. Whenever a already mapped source object is mapped the second time, the result is returned. This logic enabled to treat cycles correctly.
 
 ## Path mapping 
 

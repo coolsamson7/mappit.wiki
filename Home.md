@@ -7,19 +7,24 @@ The basic idea is to rely on a declarative approach to specify the mapping logic
 
 Let's look at a simple example:
 
-Assuming classes `ProductEntity`, `productTO` and an immutable data class `Money`, the following DSL would specify the required operations
+Assuming classes `ProductEntity`, `ProductTO`, `PartEntity`, `PartTO` and an immutable data class `Money`, the following DSL would specify the required operations
 
 ```kotlin
 val mapper = mapper {
     mapping(ProductEntity::class, ProductTO::class) {
-        map { path("price", "currency") to path("price", "currency") }
-        map { path("price", "value") to path("price", "value") }
+        map { "priceCurrency") to path("price", "currency") }
+        map { "priceValue") to path("price", "value") }
+        map { "parts") to "parts" deep true }
         map { properties() except arrayOf("price") }
+     }
+
+    mapping(PartEntity::class, PartTO::class) {
+        map { properties() }
      }
 }
 ```
 
-and could be used by calling the various `map` methods
+and could be used by calling one of the various `map` methods, such as
 
 ```kotlin
 val result = mapper.map<ProductTO>(productEntity)
@@ -44,7 +49,43 @@ As this topic is often touched, `Mappit` is FAST!
 
 All operations are translated to plain Java-Code which enables performance numbers near manual code...
 
+let's take a look at the details
+
 # API
+
+## Mapper Definition
+
+A mapper is the top-level object that takes care of mapping different objects. For each object combination ( source and target ) appropriate mapping operations need to be declared by specifying mappings via a DSL.
+
+*Example':
+
+```kotlin
+mapper {
+   mapping(<source-class>, <target-class>) {
+      // ...
+   }
+
+   ...
+}
+```
+
+Different mappings are necessary as soon as we require different object kinds to be mapped deep. The mapper has to include the transitive closure of all combinations.
+
+## Mapping
+
+A mapping describes the operations required to map a source object in a target object. It will included a number of `map` functions that specify them 
+
+*Example*:
+
+```kotlin
+mapping(<source-class>, <target-class>) {
+   map { "name" to "name" }
+   ...
+}
+```
+
+Let's look at the different possibilities.
+
 
 
 TODO

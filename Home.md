@@ -276,5 +276,45 @@ The synchronizer is added in the map clause
 
 
 
+## Mapping Process
+
+The mapping process is initiated by different map calls
+
+```kotlin
+fun <T:Any>map(source: Any?): T?
+```
+
+maps a single object and returns the result. As you can see, `null`s are supported as well, which simply return -well - `null` as a result.
+
+``kotlin
+fun <S:Any,T:Any>map(source: S?, target: T): T?
+```
+
+maps an object on an existing target.
+
+``kotlin
+fun <T:Any>map(source: List<Any?>): List<T?>
+```
+
+maps a list objects and return the target list.
+
+The mapping process internally keeps a `Context` object, which keeps track of different technical aspects, starting with a map of previously mapped objects.
+
+If a mapping process needs to be continued from the outside ( which is the case in the synchronization logic ) additional map methods are exposed that are able to cope with a context argument.
+
+```kotlin
+fun <T:Any> map(source: Any?, context: Mapping.Context): T?
+fun <T:Any> map(source: Any?, target: T, context: Mapping.Context): T?
+```
+
+If the context needs to be created outside of the first map-method, you can call
+
+```kotlin
+ fun createContext() : Mapping.Context 
+```
+
+
+
+
 
 

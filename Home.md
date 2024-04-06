@@ -1,9 +1,11 @@
 # Introduction
 
 
-`Mappit` is a Kotlin based mapper framework used to avoid boilerplate and error prone manual mapping code vastly simplifying the implementation of typical use-cases ( DTO/Entity conversions, etc. ) 
+`Mappit` is a pure Kotlin object mapper framework used to avoid boilerplate and error prone manual mapping code vastly simplifying the implementation of typical use-cases ( DTO/Entity conversions, etc. ) 
 
-The basic idea is to rely on a declarative approach to specify the mapping logic. In contrast to various other - mostly java based - implementations, it is completely non-invasive and does not require any changes to the affected classes ( e.g. by applying annotations ).
+The basic idea is to rely on a declarative approach to specify the mapping logic. In contrast to various other - mostly java based - implementations, it is completely non-invasive and does not require any changes to the affected classes ( e.g. by adding annotations ).
+
+The other unique detail - at least i havn't seen it at a glance - that it supports immutable classes, that fill properties via constructor arguments ( e.g. `val` arguments ) only. 
 
 Let's look at a simple example:
 
@@ -15,11 +17,11 @@ val mapper = mapper {
         map { "priceCurrency") to path("price", "currency") }
         map { "priceValue") to path("price", "value") }
         map { "parts" to "parts" deep true }
-        map { properties() except arrayOf("price") }
+        map { matchingProperties() except properties("price") }
      }
 
     mapping(PartEntity::class, PartTO::class) {
-        map { properties() }
+        map { matchingProperties() }
      }
 }
 ```
@@ -32,7 +34,7 @@ val result = mapper.map<ProductTO>(productEntity)
  
 Implemented features are
 * fully type-safe. All operations are verified according to the involved types 
-* easy to read DSL
+* with the help of lambdas and infix operators a quite readable DSL like spec
 * one-to-one and wild-card mappings
 * integration of constant values as sources
 * mapping of paths as source or target operations
@@ -45,7 +47,7 @@ Implemented features are
 
 # Performance
 
-As this topic is often discussed touched, `Mappit` is pretty FAST! 
+As this topic is often discussed, `Mappit` is darn FAST! 
 
 All operations are translated - with the help of javassist - to plain Java-Code which enables performance near manual code...
 
@@ -100,24 +102,24 @@ map { Foo::name to Foo::name }
 
 ## Matching Properties
 
-Often, source and target share the same property names. For this use-case you can specify:
+Often, source and target share the same property names. For this use-case you can specify wildcard operations.
 
 All matching properties of the source and target class
 
 ```kotlin
-map { properties() }
+map { matchingProperties() }
 ```
 
 All matching named properties of the source and target class
 
 ```kotlin
-map { properties("foo", "bar") }
+map { matchingProperties("foo", "bar") }
 ```
 
 This can be combined with an except clause 
 
 ```kotlin
-map { properties("foo", "bar") except arrayOf("bar") }
+map { matchingProperties("foo", "bar") except properties("bar") }
 ```
 
 ## Deep Mapping

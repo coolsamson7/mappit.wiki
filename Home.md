@@ -5,7 +5,7 @@
 
 The basic idea is to rely on a declarative approach to specify the mapping logic. In contrast to various other - mostly java based - implementations, it is completely non-invasive and does not require any changes to the affected classes ( e.g. by adding annotations ).
 
-The other unique detail - at least i havn't seen it at a glance - that it supports immutable classes, that fill properties via constructor arguments ( e.g. `val` arguments ) only. 
+The other unique detail - at least i havn't found it at a glance - is, that it supports immutable classes, which write properties via `val` constructor arguments only. 
 
 Let's look at a simple example:
 

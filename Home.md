@@ -7,14 +7,14 @@ The basic idea is to rely on a declarative approach to specify the mapping logic
 
 Let's look at a simple example:
 
-Assuming classes `ProductEntity`, `ProductTO`, `PartEntity`, `PartTO` and an immutable data class `Money`, the following DSL would specify the required operations
+Assuming classes `ProductEntity`, `ProductTO`, `PartEntity`, `PartTO` and an immutable data class `Money`, the following DSL like call would specify the required operations
 
 ```kotlin
 val mapper = mapper {
     mapping(ProductEntity::class, ProductTO::class) {
         map { "priceCurrency") to path("price", "currency") }
         map { "priceValue") to path("price", "value") }
-        map { "parts") to "parts" deep true }
+        map { "parts" to "parts" deep true }
         map { properties() except arrayOf("price") }
      }
 
@@ -45,9 +45,9 @@ Implemented features are
 
 # Performance
 
-As this topic is often touched, `Mappit` is FAST! 
+As this topic is often discussed touched, `Mappit` is pretty FAST! 
 
-All operations are translated to plain Java-Code which enables performance numbers near manual code...
+All operations are translated - with the help of javassist - to plain Java-Code which enables performance near manual code...
 
 Let's take a look at the details
 
@@ -55,7 +55,7 @@ Let's take a look at the details
 
 A mapper is the top-level object that takes care of mapping different objects. For each object combination ( source and target ) appropriate mapping operations need to be declared by specifying mappings via a DSL.
 
-*Example':
+*Example*:
 
 ```kotlin
 mapper {
@@ -67,7 +67,7 @@ mapper {
 }
 ```
 
-Different mappings are necessary as soon as we require different object kinds to be mapped deep. The mapper has to include the transitive closure of all combinations.
+Different mappings are necessary as soon as we require different object kinds to be mapped deep. The mapper has to include the transitive closure of all reached object types.
 
 ## Mapping
 
@@ -100,7 +100,7 @@ map { Foo::name to Foo::name }
 
 ## Matching Properties
 
-Often, source and target share the same property names. For this use-case you can specify
+Often, source and target share the same property names. For this use-case you can specify:
 
 All matching properties of the source and target class
 
@@ -122,14 +122,13 @@ map { properties("foo", "bar") except arrayOf("bar") }
 
 ## Deep Mapping
 
-By adding "deep true", the mapper will try to find the corresponding mapping for the referenced source object recursively
+By adding "deep true", the mapper will try to find the corresponding mapping for the referenced source object recursively.
 
 This works for both single valued and multi valued properties. In the second case, the most common collection and array types are supported.
 
-The mapper will keep track of mapped objects. Whenever a already mapped source object is mapped the second time, the result is returned. This logic enabled to treat cycles correctly.
+The mapper will keep track of mapped objects. Whenever an already mapped source object is mapped the second time, the previous result is returned instead of reexecuting the mapping. This logic is necesarry to treat cycles correctly.
 
 ## Path mapping 
-
 
 Both source and target specifications may include a path made up of a list of properties.
 
@@ -138,7 +137,7 @@ map { path("price", "value") to path ("price", "value") }
 ```
 
 The mapper will try to construct the target instances in the correct order, given the correct arguments. 
-It supports both mutable and immutable properties. If immutable properties are to be written, it will try to figure out the appropriate constructor
+It supports both mutable and immutable properties. If immutable properties are to be written, it will try to figure out the appropriate constructor.
 
 *Example*:
 
@@ -205,7 +204,7 @@ A finalizer
 typealias Finalizer<S, T> = (S,T) -> Unit
 ```
 
-can be used to add additional logic to a mapping. The corresponding clause is part of the mapping
+can be used to add some finishing touches to a mapping which will be called after having executed all operations. The corresponding clause is part of the mapping
 
 *Example*:
 
@@ -220,18 +219,18 @@ mapping(Foo::class, Bar::class) {
 
 ## Mapping inheritance
 
-Mapping definitions can inherit from each other. This makes send if the corresponding classes also form a hierarchy.
+Mapping definitions can inherit from each other. This makes sense if the corresponding classes also form a hierarchy.
 
 *Example*: Given derived classes `Base` and `Derived`
 
 ```kotlin
- val baseMapping = mapping(Base::class,Base::class) {
+val baseMapping = mapping(Base::class,Base::class) {
             map { properties() }
-        }
+}
 
 val mapper = Mapper(
      mapping(Derived::class, Derived::class) {
-         derives(baseMapping)
+         derives(baseMapping) // inherit all operations
 
          map { properties("name") }
       })
@@ -250,9 +249,6 @@ In order to integrate this logic, a base class  `RelationSychronizer` is impleme
 
 ```kotlin
 abstract class RelationSynchronizer<S:Any, T:Any, PK> protected constructor(private val toPK: PKGetter<S,PK>, private val pk: PKGetter<T,PK>) {
-    // protected
-
-
     // return a missing object on target side, which will be added to the collection
     protected abstract fun provide(source: S, context: Mapping.Context): T
 
@@ -267,13 +263,12 @@ abstract class RelationSynchronizer<S:Any, T:Any, PK> protected constructor(priv
 }
 ```
 
-The synchronizer is added in the map clause
+The synchronizer is added in the `map` clause
 
 
 ```kotlin
  map { "bars" to "bars" synchronize BarSynchronizer()}
 ```
-
 
 
 # Mapping
@@ -298,9 +293,9 @@ fun <T:Any>map(source: List<Any?>): List<T?>
 
 maps a list objects and return the target list.
 
-The mapping process internally keeps a `Context` object, which keeps track of different technical aspects, starting with a map of previously mapped objects.
+The mapping process internally keeps a `Context` object, which keeps track of different technical aspects, starting with a map of all  mapped objects.
 
-If a mapping process needs to be continued from the outside ( which is the case in the synchronization logic ) additional map methods are exposed that are able to cope with a context argument.
+If a mapping process needs to be continued from the outside ( which is the case in the synchronization logic ) additional map methods are exposed that accept an additional `context` argument.
 
 ```kotlin
 fun <T:Any> map(source: Any?, context: Mapping.Context): T?
@@ -312,6 +307,16 @@ If the context needs to be created outside of the first map-method, you can call
 ```kotlin
  fun createContext() : Mapping.Context 
 ```
+
+So, those calls are equivalent
+
+```kotlin
+var result = map(source)
+
+
+val context = mapper.createContext()
+result map(source, context)
+``
 
 
 

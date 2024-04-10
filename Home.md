@@ -314,10 +314,10 @@ So, those calls are equivalent
 
 ```kotlin
 var result = map(source)
-
-
-val context = mapper.createContext()
-result map(source, context)
+```
+and 
+```Kotlin
+result = map(source, mapper.createContext())
 ```
 
 

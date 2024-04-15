@@ -52,6 +52,18 @@ As this topic is often discussed, `Mappit` is pretty FAST!
 The base implementation based on reflection is already fast enough due to extensive caching.
 An optimized version, which translates the low-level operations to java - with the help of javassist - gains another factor 10 which brings it near manual coded operations.
 
+A simple benchmark copying an object with 10 properties was executed with
+* Mappit
+* [Shapeshift](https://github.com/krud-dev/shapeshift)
+* [Model Mapper](http://modelmapper.org)
+
+100000 loops took
+|Library|Time|Avg|
+|---|---|---|
+| ModelMapper | 522ms | 0.00522 |
+| ShapeShift | 56ms | 5.6E-4 |
+| Mappit |  10ms | 1.0E-4 |
+
 Let's take a look at the details
 
 # Mapper Definition

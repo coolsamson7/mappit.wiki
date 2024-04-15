@@ -5,7 +5,7 @@
 
 The basic idea is to rely on a declarative approach to specify the mapping logic. In contrast to various other - mostly java based - implementations, it is completely non-invasive and does not require any changes to the affected classes ( e.g. by adding annotations ).
 
-The other unique detail - at least i havn't found it at a glance - is, that it supports immutable classes, which write properties via `val` constructor arguments only. 
+The other unique detail, that it supports complex data structures on the target side of any level, including classes, that set val properties as constructor arguments only.
 
 Let's look at a simple example:
 
@@ -33,12 +33,12 @@ val result = mapper.map<ProductTO>(productEntity)
 ```
  
 Implemented features are
-* fully type-safe. All operations are verified according to the involved types 
+* fully type-safe. All operation specifications are verified according to the involved types 
 * with the help of lambdas and infix operators a quite readable DSL like spec
 * one-to-one and wild-card mappings
 * integration of constant values as sources
 * mapping of paths as source or target operations
-* handling of immutable classes ( by collecting constructor arguments ) 
+* filling of complex target structures, including handling of immutable classes ( by collecting constructor arguments ) 
 * support of deep mappings, including handling of cycles
 * mapping of different collection types in each other ( list, array, ... ) 
 * inheritance of mapping definitions
@@ -47,9 +47,10 @@ Implemented features are
 
 # Performance
 
-As this topic is often discussed, `Mappit` is darn FAST! 
+As this topic is often discussed, `Mappit` is pretty FAST! 
 
-All operations are translated - with the help of javassist - to plain Java-Code which enables performance near manual code...
+The base implementation based on reflection is already fast enough due to extensive caching.
+An optimized version, which translates the low-level operations to java - with the help of javassist - gains another factor 10 which brings it near manual coded operations.
 
 Let's take a look at the details
 
